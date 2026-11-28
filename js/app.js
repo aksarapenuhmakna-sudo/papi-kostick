@@ -4,7 +4,7 @@
  */
 
 const App = (function() {
-  const APP_VERSION = '2.3.0';
+  const APP_VERSION = '2.4.0';
   const GITHUB_REPO = 'aksarapenuhmakna-sudo/papi-kostick';
 
   let currentCandidate = { name:'', nik:'', date:'', gender:'Laki-laki', age:'', position:'', education:'' };
