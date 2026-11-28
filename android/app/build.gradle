@@ -1,5 +1,18 @@
 apply plugin: 'com.android.application'
 
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
+def envKeystoreFile = System.getenv('KEYSTORE_FILE') ?: keystoreProps['storeFile']
+def envKeystorePass = System.getenv('KEYSTORE_PASSWORD') ?: keystoreProps['storePassword']
+def envKeyAlias     = System.getenv('KEY_ALIAS') ?: keystoreProps['keyAlias']
+def envKeyPass      = System.getenv('KEY_PASSWORD') ?: keystoreProps['keyPassword']
+def appVersionCode  = (System.getenv('ANDROID_VERSION_CODE') ?: '2').toInteger()
+def appVersionName  = System.getenv('ANDROID_VERSION_NAME') ?: '2.4.0'
+
 android {
     namespace "com.psiko.mypsiko"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +20,8 @@ android {
         applicationId "com.psiko.mypsiko"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "2.4.0"
+        versionCode appVersionCode
+        versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +29,21 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (envKeystoreFile) {
+                storeFile file(envKeystoreFile)
+                storePassword envKeystorePass
+                keyAlias envKeyAlias
+                keyPassword envKeyPass
+            }
+        }
+    }
     buildTypes {
         release {
+            if (envKeystoreFile) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
