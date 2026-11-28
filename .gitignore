@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+*.log
+
+# Android build & local config
+android/.gradle/
+android/local.properties
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/.idea/
+*.iml

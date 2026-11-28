@@ -1,0 +1,8 @@
+{
+  "appId": "com.psiko.mypsiko",
+  "appName": "Papi Kostick",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

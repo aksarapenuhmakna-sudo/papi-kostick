@@ -1,0 +1,18 @@
+{
+  "name": "mypsiko-papi-app",
+  "version": "2.3.0",
+  "description": "Standalone Offline Papi Kostick Assessment Mobile App",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve . -p 3000",
+    "cap:sync": "npx cap sync",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
