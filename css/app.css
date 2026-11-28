@@ -1055,6 +1055,44 @@ body {
   color: var(--primary-dark);
 }
 
+/* ─── Coffee / QRIS Support Modal ───────────────────────────── */
+.coffee-modal-body {
+  text-align: center;
+  padding-bottom: 1.5rem;
+}
+.coffee-support-text {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.5;
+  margin-bottom: 14px;
+  background: var(--warning-light);
+  border: 1px solid rgba(255, 183, 3, 0.35);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+}
+.qris-frame {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  display: inline-block;
+  max-width: 100%;
+  box-shadow: var(--shadow-sm);
+}
+.qris-img {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  border-radius: 6px;
+}
+.coffee-hint {
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
 /* ─── Responsive ────────────────────────────────────────────── */
 @media (max-width: 400px) {
   .hero-card h2 { font-size: 19px; }

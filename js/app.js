@@ -470,12 +470,23 @@ const App = (function() {
     window.open(url, '_blank', 'noopener,noreferrer');
   }
 
+  function openCoffeeModal() {
+    const modal = document.getElementById('modal-coffee');
+    if (modal) modal.classList.add('open');
+  }
+
+  function closeCoffeeModal() {
+    const modal = document.getElementById('modal-coffee');
+    if (modal) modal.classList.remove('open');
+  }
+
   window.addEventListener('DOMContentLoaded', init);
 
   return {
     navTo, focusRegistration, startTest,
     chooseOption, prevQuestion, nextQuestion,
     openGridModal, closeGridModal,
+    openCoffeeModal, closeCoffeeModal,
     downloadPDF, deleteHistory, clearAllHistory,
     openWhatsApp
   };
