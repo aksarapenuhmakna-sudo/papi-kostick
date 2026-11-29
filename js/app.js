@@ -4,7 +4,7 @@
  */
 
 const App = (function() {
-  const APP_VERSION = '2.4.1';
+  const APP_VERSION = '2.4.2';
   const GITHUB_REPO = 'aksarapenuhmakna-sudo/papi-kostick';
 
   let currentCandidate = { name:'', nik:'', date:'', gender:'Laki-laki', age:'', position:'', education:'' };
@@ -382,61 +382,91 @@ const App = (function() {
       const dateStr = currentResult.timestamp ? currentResult.timestamp.split('T')[0] : new Date().toISOString().split('T')[0];
       const nameClean = (c.name || 'Kandidat').replace(/[^a-zA-Z0-9\s]/g, '_').trim().replace(/\s+/g, '_');
 
-      // Tangkap area hasil sebagai gambar
+      // Tangkap tiap blok secara terpisah agar grafik & kartu tidak terpotong antar halaman
       const resultSection = document.getElementById('view-result');
-
-      // Sembunyikan action bar saat capture
-      const actionBar = resultSection.querySelector('.report-action-bar');
-      if (actionBar) actionBar.style.display = 'none';
-
-      const canvas = await html2canvas(resultSection, {
-        scale: 1.5,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#F4F5FB',
-        ignoreElements: (el) => el.classList && el.classList.contains('no-print')
-      });
-
-      if (actionBar) actionBar.style.display = '';
+      const headerCard = resultSection.querySelector('.result-header-card');
+      const radarBox = resultSection.querySelector('.radar-box');
+      const groupCards = Array.from(resultSection.querySelectorAll('#group-summary-container .group-card'));
+      const traitCards = Array.from(resultSection.querySelectorAll('#traits-detail-container .trait-card'));
 
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
-      const margin = 10;
-      const usableW = pageW - margin * 2;
-      const imgH = (canvas.height * usableW) / canvas.width;
+      const marginTop = 12;
+      const marginBottom = 14;
+      const usableH = pageH - marginTop - marginBottom;
+      const maxBlockW = 155; // Lebar proporsional agar header + grafik muat utuh
 
-      let yOffset = 0;
-      let page = 0;
+      let yCursor = marginTop;
 
-      while (yOffset < imgH) {
-        if (page > 0) pdf.addPage();
-        const srcY = (yOffset / imgH) * canvas.height;
-        const srcH = Math.min((pageH - margin * 2) / imgH * canvas.height, canvas.height - srcY);
-        const sliceH = (srcH / canvas.height) * imgH;
+      async function addElementBlock(el, targetW = maxBlockW) {
+        if (!el) return;
+        const cnv = await html2canvas(el, {
+          scale: 1.5,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: '#FFFFFF'
+        });
+        let drawW = targetW;
+        let drawH = (cnv.height * drawW) / cnv.width;
 
-        // Potong gambar per halaman menggunakan canvas sementara
-        const sliceCanvas = document.createElement('canvas');
-        sliceCanvas.width = canvas.width;
-        sliceCanvas.height = srcH;
-        const sliceCtx = sliceCanvas.getContext('2d');
-        sliceCtx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
-        const sliceData = sliceCanvas.toDataURL('image/jpeg', 0.92);
+        // Jika satu blok melebihi tinggi halaman, perkecil agar tetap utuh dalam 1 halaman
+        if (drawH > usableH) {
+          const ratio = usableH / drawH;
+          drawH = usableH;
+          drawW = drawW * ratio;
+        }
 
-        pdf.addImage(sliceData, 'JPEG', margin, margin, usableW, sliceH);
-        yOffset += sliceH;
-        page++;
+        // Pindah ke halaman baru jika ruang tersisa tidak cukup untuk blok ini
+        if (yCursor > marginTop && (yCursor + drawH) > (pageH - marginBottom)) {
+          pdf.addPage();
+          yCursor = marginTop;
+        }
+
+        const xPos = (pageW - drawW) / 2;
+        const imgData = cnv.toDataURL('image/jpeg', 0.92);
+        pdf.addImage(imgData, 'JPEG', xPos, yCursor, drawW, drawH);
+        yCursor += drawH + 5;
+      }
+
+      function addSectionHeading(title) {
+        if (yCursor + 18 > (pageH - marginBottom)) {
+          pdf.addPage();
+          yCursor = marginTop;
+        }
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(12);
+        pdf.setTextColor(45, 42, 94);
+        pdf.text(title, (pageW - maxBlockW) / 2, yCursor + 5);
+        yCursor += 9;
+      }
+
+      await addElementBlock(headerCard);
+      await addElementBlock(radarBox);
+
+      if (groupCards.length > 0) {
+        addSectionHeading('Ringkasan 7 Bidang Sikap Kerja');
+        for (const card of groupCards) {
+          await addElementBlock(card);
+        }
+      }
+
+      if (traitCards.length > 0) {
+        addSectionHeading('Rincian Lengkap 20 Dimensi Kepribadian');
+        for (const card of traitCards) {
+          await addElementBlock(card);
+        }
       }
 
       // Footer di tiap halaman
       const totalPages = pdf.internal.getNumberOfPages();
       for (let i = 1; i <= totalPages; i++) {
         pdf.setPage(i);
+        pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(8);
         pdf.setTextColor(150);
-        pdf.text(`Papi Kostick — Hasil Test Kepribadian: ${c.name} — ${dateStr}`, margin, pageH - 5);
-        pdf.text(`Halaman ${i} dari ${totalPages}`, pageW - margin, pageH - 5, { align: 'right' });
+        pdf.text(`Papi Kostick — Hasil Test Kepribadian: ${c.name} — ${dateStr}`, 12, pageH - 6);
+        pdf.text(`Halaman ${i} dari ${totalPages}`, pageW - 12, pageH - 6, { align: 'right' });
       }
 
       const filename = `Hasil_PAPI_Kostick_${nameClean}_${dateStr}.pdf`;

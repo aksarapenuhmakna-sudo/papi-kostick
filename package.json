@@ -1,6 +1,6 @@
 {
   "name": "mypsiko-papi-app",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "Standalone Offline Papi Kostick Assessment Mobile App",
   "main": "index.html",
   "scripts": {
