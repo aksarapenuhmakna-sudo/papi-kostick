@@ -17,6 +17,9 @@ const App = (function() {
     const dateInput = document.getElementById('inp-date');
     if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
 
+    const verEl = document.getElementById('app-version-footer');
+    if (verEl) verEl.textContent = APP_VERSION;
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }

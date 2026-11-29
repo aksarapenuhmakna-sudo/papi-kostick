@@ -1093,6 +1093,15 @@ body {
   color: var(--text-muted);
 }
 
+/* ─── App Footer ────────────────────────────────────────────── */
+.app-footer {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 8px 16px 26px;
+}
+
 /* ─── Responsive ────────────────────────────────────────────── */
 @media (max-width: 400px) {
   .hero-card h2 { font-size: 19px; }
