@@ -4,7 +4,7 @@
  */
 
 const App = (function() {
-  const APP_VERSION = '2.4.0';
+  const APP_VERSION = '2.4.1';
   const GITHUB_REPO = 'aksarapenuhmakna-sudo/papi-kostick';
 
   let currentCandidate = { name:'', nik:'', date:'', gender:'Laki-laki', age:'', position:'', education:'' };
@@ -371,10 +371,13 @@ const App = (function() {
     if (btn) { btn.disabled = true; btn.textContent = 'Memproses...'; }
 
     try {
+      if (!window.jspdf || typeof html2canvas === 'undefined') {
+        throw new Error('Library PDF belum termuat.');
+      }
       const { jsPDF } = window.jspdf;
       const c = currentResult.candidate;
       const dateStr = currentResult.timestamp ? currentResult.timestamp.split('T')[0] : new Date().toISOString().split('T')[0];
-      const nameClean = (c.name || 'Kandidat').replace(/[^a-zA-Z0-9\s]/g, '_');
+      const nameClean = (c.name || 'Kandidat').replace(/[^a-zA-Z0-9\s]/g, '_').trim().replace(/\s+/g, '_');
 
       // Tangkap area hasil sebagai gambar
       const resultSection = document.getElementById('view-result');
@@ -384,16 +387,15 @@ const App = (function() {
       if (actionBar) actionBar.style.display = 'none';
 
       const canvas = await html2canvas(resultSection, {
-        scale: 2,
+        scale: 1.5,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#F4F5FB',
-        ignoreElements: (el) => el.classList.contains('no-print')
+        ignoreElements: (el) => el.classList && el.classList.contains('no-print')
       });
 
       if (actionBar) actionBar.style.display = '';
 
-      const imgData = canvas.toDataURL('image/jpeg', 0.92);
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
       const pageW = pdf.internal.pageSize.getWidth();
@@ -434,11 +436,19 @@ const App = (function() {
         pdf.text(`Halaman ${i} dari ${totalPages}`, pageW - margin, pageH - 5, { align: 'right' });
       }
 
-      pdf.save(`Hasil_PAPI_Kostick_${nameClean}_${dateStr}.pdf`);
+      const filename = `Hasil_PAPI_Kostick_${nameClean}_${dateStr}.pdf`;
+      const pdfSaver = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PdfSaver;
+      if (pdfSaver) {
+        const base64Data = pdf.output('datauristring');
+        const res = await pdfSaver.savePdf({ filename, base64Data });
+        alert(`PDF berhasil disimpan ke folder:\n${res.path}`);
+      } else {
+        pdf.save(filename);
+      }
 
     } catch (err) {
       console.error('PDF error:', err);
-      alert('Gagal membuat PDF. Pastikan koneksi internet aktif untuk memuat library.\n\nError: ' + err.message);
+      alert('Gagal membuat PDF.\n\nError: ' + (err.message || err));
     } finally {
       if (btn) { btn.disabled = false; btn.innerHTML = `<svg width="17" height="17" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> Download PDF`; }
     }

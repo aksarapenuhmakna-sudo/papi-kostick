@@ -2,7 +2,7 @@
  * PAPI Kostick Offline Cache Service Worker
  */
 
-const CACHE_NAME = 'mypsiko-papi-v2.4';
+const CACHE_NAME = 'mypsiko-papi-v2.4.1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -10,6 +10,8 @@ const ASSETS_TO_CACHE = [
   './css/app.css',
   './js/papi_data.js',
   './js/engine.js',
+  './js/vendor/html2canvas.min.js',
+  './js/vendor/jspdf.umd.min.js',
   './js/app.js',
   './assets/images/exam.png',
   './assets/images/psiko.jpg',
