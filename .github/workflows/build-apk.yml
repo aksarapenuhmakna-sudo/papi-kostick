@@ -61,9 +61,13 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_VERSION_CODE: ${{ 10 + github.run_number }}
-          ANDROID_VERSION_NAME: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '2.4.0' }}
         run: |
+          export ANDROID_VERSION_CODE=$((10 + GITHUB_RUN_NUMBER))
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            export ANDROID_VERSION_NAME="${GITHUB_REF_NAME#v}"
+          else
+            export ANDROID_VERSION_NAME="2.4.1"
+          fi
           ./gradlew assembleRelease
           cp app/build/outputs/apk/release/app-release.apk ../PapiKostick.apk
 
