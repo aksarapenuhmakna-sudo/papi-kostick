@@ -4,7 +4,7 @@
  */
 
 const App = (function() {
-  const APP_VERSION = '2.4.2';
+  const APP_VERSION = '2.4.3';
   const GITHUB_REPO = 'aksarapenuhmakna-sudo/papi-kostick';
 
   let currentCandidate = { name:'', nik:'', date:'', gender:'Laki-laki', age:'', position:'', education:'' };
@@ -399,7 +399,23 @@ const App = (function() {
 
       let yCursor = marginTop;
 
-      async function addElementBlock(el, targetW = maxBlockW) {
+      // Judul laporan di atas box profil peserta (Halaman 1)
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(17);
+      pdf.setTextColor(45, 42, 94);
+      pdf.text('LAPORAN HASIL TES KEPRIBADIAN', pageW / 2, yCursor + 5, { align: 'center' });
+
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(10.5);
+      pdf.setTextColor(108, 99, 255);
+      pdf.text('PAPI Kostick Assessment (Personality & Preference Inventory)', pageW / 2, yCursor + 11.5, { align: 'center' });
+
+      pdf.setDrawColor(220, 223, 240);
+      pdf.setLineWidth(0.5);
+      pdf.line((pageW - maxBlockW) / 2, yCursor + 15, (pageW + maxBlockW) / 2, yCursor + 15);
+      yCursor += 19;
+
+      async function addElementBlock(el, targetW = maxBlockW, fitRemainingOnPage = false) {
         if (!el) return;
         const cnv = await html2canvas(el, {
           scale: 1.5,
@@ -410,15 +426,20 @@ const App = (function() {
         let drawW = targetW;
         let drawH = (cnv.height * drawW) / cnv.width;
 
-        // Jika satu blok melebihi tinggi halaman, perkecil agar tetap utuh dalam 1 halaman
-        if (drawH > usableH) {
+        const remainingH = (pageH - marginBottom) - yCursor;
+        if (fitRemainingOnPage && drawH > remainingH && remainingH >= 120) {
+          const ratio = remainingH / drawH;
+          drawH = remainingH;
+          drawW = drawW * ratio;
+        } else if (drawH > usableH) {
+          // Jika satu blok melebihi tinggi halaman, perkecil agar tetap utuh dalam 1 halaman
           const ratio = usableH / drawH;
           drawH = usableH;
           drawW = drawW * ratio;
         }
 
         // Pindah ke halaman baru jika ruang tersisa tidak cukup untuk blok ini
-        if (yCursor > marginTop && (yCursor + drawH) > (pageH - marginBottom)) {
+        if (yCursor > marginTop && (yCursor + drawH) > (pageH - marginBottom + 0.5)) {
           pdf.addPage();
           yCursor = marginTop;
         }
@@ -442,7 +463,7 @@ const App = (function() {
       }
 
       await addElementBlock(headerCard);
-      await addElementBlock(radarBox);
+      await addElementBlock(radarBox, maxBlockW, true);
 
       if (groupCards.length > 0) {
         addSectionHeading('Ringkasan 7 Bidang Sikap Kerja');
